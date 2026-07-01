@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Neural Implicit Action Fields: From Discrete Waypoints to Continuous Functions for Vision-Language-Action Models</title>
+    <meta name="description" content="Official project page for Neural Implicit Action Fields (NIAF), an ICML 2026 paper that represents VLA action chunks as continuous differentiable functions for resolution-independent robot control.">
+    <meta name="keywords" content="Neural Implicit Action Fields, NIAF, vision-language-action models, robot learning, implicit neural representations, SIREN, CALVIN, LIBERO, impedance control">
+    <meta property="og:title" content="Neural Implicit Action Fields">
+    <meta property="og:description" content="From discrete waypoints to continuous differentiable action functions for Vision-Language-Action models.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/figures/concept_shift.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ScholarlyArticle",
+        "name": "Neural Implicit Action Fields: From Discrete Waypoints to Continuous Functions for Vision-Language-Action Models",
+        "author": [
+          "Haoyun Liu", "Jianzhuang Zhao", "Xinyuan Chang", "Tianle Shi", "Chuanzhang Meng", "Jiayuan Tan", "Feng Xiong", "Tong Lin", "Dongjie Huo", "Mu Xu", "SongLin Dong", "Zhiheng Ma", "Yihong Gong", "Sheng Zhong"
+        ],
+        "isPartOf": "Proceedings of the 43rd International Conference on Machine Learning",
+        "datePublished": "2026",
+        "url": "https://arxiv.org/abs/2603.01766",
+        "codeRepository": [
+          "https://github.com/liuhaoyunBUPT/NIAF.sim",
+          "https://github.com/liuhaoyunBUPT/NIAF.real"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#">NIAF</a>
+      <nav aria-label="Primary navigation">
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#resources">Resources</a>
+        <a href="#citation">Citation</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="venue">ICML 2026</p>
+          <h1 id="title">Neural Implicit Action Fields: From Discrete Waypoints to Continuous Functions for Vision-Language-Action Models</h1>
+          <p class="subtitle">A continuous, differentiable action representation that turns VLA action chunks into queryable action-time functions for smooth, resolution-independent robot control.</p>
+          <p class="authors">Haoyun Liu, Jianzhuang Zhao, Xinyuan Chang, Tianle Shi, Chuanzhang Meng, Jiayuan Tan, Feng Xiong, Tong Lin, Dongjie Huo, Mu Xu, SongLin Dong, Zhiheng Ma, Yihong Gong, Sheng Zhong</p>
+          <div class="actions" aria-label="Project links">
+            <a class="button primary" href="https://arxiv.org/abs/2603.01766">Paper</a>
+            <a class="button" href="https://github.com/liuhaoyunBUPT/NIAF.sim">Simulation Code</a>
+            <a class="button" href="https://github.com/liuhaoyunBUPT/NIAF.real">Real-Robot Code</a>
+            <a class="button" href="https://huggingface.co/HaoyunOvO/NIAF-CALVIN/tree/main">Models</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="overview section">
+        <div class="section-inner overview-stack">
+          <div class="two-column">
+            <div>
+              <p class="eyebrow">Problem</p>
+              <h2>Robot motion is time-continuous, while VLA actions are time-discrete.</h2>
+              <p>This is a temporal mismatch: real robot execution follows smooth trajectories over time, but typical VLA action heads expose sparse time-discrete waypoint samples. The result can be stop-and-go motion, brittle interpolation, and unstable velocity estimates for downstream controllers.</p>
+            </div>
+            <figure class="media-frame">
+              <img src="assets/figures/problem_continuity.png" alt="Comparison between time-continuous real robot motion and time-discrete VLA waypoint actions.">
+              <figcaption>The gap is temporal: continuous execution versus sparse action-time samples.</figcaption>
+            </figure>
+          </div>
+
+          <div class="two-column two-column-reverse">
+            <div>
+              <p class="eyebrow">Representation shift</p>
+              <h2>From sampled waypoints to continuous action functions.</h2>
+              <p>Most VLA systems predict action chunks as discrete waypoints tied to the sampling rate of the training data. NIAF instead models each action chunk as a continuous function <span class="math">A(&tau;) = &Phi;(&tau;; &theta;)</span>, enabling arbitrary-frequency querying and analytic derivatives.</p>
+            </div>
+            <figure class="media-frame">
+              <img src="assets/figures/concept_shift.png" alt="Diagram contrasting discrete waypoints with continuous functions, variable-frequency querying, and impedance-control velocity references.">
+              <figcaption>Continuous action functions provide resolution independence and analytical differentiability.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="method" class="section section-muted">
+        <div class="section-inner">
+          <p class="eyebrow">Method</p>
+          <h2>MLLM as a hierarchical spectral modulator.</h2>
+          <p class="lead">NIAF uses a multimodal language model to predict lightweight modulation vectors instead of full trajectories. These vectors reconfigure a SIREN-based action field, where weight modulation controls frequency and bias modulation controls phase over a shared motion prior.</p>
+          <figure class="wide-figure">
+            <img src="assets/figures/niaf_architecture.png" alt="NIAF architecture: visual encoder, tokenizer, MLLM parallel decoding, modulation vectors, and a SIREN action field sampled over normalized time.">
+            <figcaption>The MLLM transforms task context into grouped modulation vectors that instantiate a continuous SIREN action manifold.</figcaption>
+          </figure>
+          <div class="feature-grid">
+            <article>
+              <h3>Continuous action field</h3>
+              <p>Each action chunk is represented as <span class="math">A(&tau;) = &Phi;(&tau;; &theta;)</span>, not as a fixed sequence of waypoints.</p>
+            </article>
+            <article>
+              <h3>Grouped modulation</h3>
+              <p>Layer-aligned query tokens control SIREN weight and bias modulation for fine-grained spectral adaptation.</p>
+            </article>
+            <article>
+              <h3>Analytic dynamics</h3>
+              <p>SIREN differentiability provides velocity and jerk signals from the same function that predicts position.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="section">
+        <div class="section-inner">
+          <p class="eyebrow">Results</p>
+          <h2>Strong simulation performance and smoother real-world control.</h2>
+          <div class="metrics-grid">
+            <div class="metric">
+              <span>4.66</span>
+              <p>CALVIN ABCD-&gt;D average chain length</p>
+            </div>
+            <div class="metric">
+              <span>4.47</span>
+              <p>CALVIN ABC-&gt;D average chain length</p>
+            </div>
+            <div class="metric">
+              <span>97.9%</span>
+              <p>LIBERO average success rate</p>
+            </div>
+            <div class="metric">
+              <span>95.5%</span>
+              <p>LIBERO-Long success rate</p>
+            </div>
+          </div>
+          <div class="result-layout">
+            <figure class="media-frame">
+              <img src="assets/figures/real_robot_results.svg" alt="Generated bar charts comparing real-world robot task success rates for BEAST, OFT, NIAF, pi0.5 action heads, and the pi0.5 backbone.">
+              <figcaption>NIAF improves success under the Florence-2 backbone and transfers effectively when integrated into the pi0.5 backbone.</figcaption>
+            </figure>
+            <div class="result-copy">
+              <h3>Why it helps</h3>
+              <p>The continuous action function serves as an implicit regularizer in simulation and provides physically meaningful velocity references on real robots. This bridges policy-side action generation and execution-side impedance control.</p>
+              <ul>
+                <li>Resolution-independent action sampling without interpolation artifacts.</li>
+                <li>Analytically consistent position, velocity, and jerk profiles.</li>
+                <li>Stable impedance-control references for compliant manipulation.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-muted">
+        <div class="section-inner">
+          <p class="eyebrow">Real robot behavior</p>
+          <h2>Continuous velocity references reduce stop-and-go motion.</h2>
+          <figure class="wide-figure">
+            <img src="assets/figures/control_dynamics.png" alt="Control dynamics comparison showing BEAST and OFT velocity jitter versus NIAF impedance control with trend-following velocity reference.">
+            <figcaption>Unlike finite-difference velocity estimates from discrete baselines, NIAF produces a continuous velocity action that tracks the intended motion trend.</figcaption>
+          </figure>
+          <figure class="wide-figure">
+            <img src="assets/figures/real_robot_keyframes.png" alt="Key frames of real-world robot rollouts for Item Placement, Cup Stacking, Towel Folding, and Shape Insertion.">
+            <figcaption>Real-world evaluation covers single-arm placement, contact-rich stacking, bimanual towel folding, and precision shape insertion.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="resources" class="section">
+        <div class="section-inner">
+          <p class="eyebrow">Resources</p>
+          <h2>Paper, code, and checkpoints.</h2>
+          <div class="resource-list">
+            <a href="https://arxiv.org/abs/2603.01766">
+              <strong>arXiv Paper</strong>
+              <span>arxiv.org/abs/2603.01766</span>
+            </a>
+            <a href="https://github.com/liuhaoyunBUPT/NIAF.sim">
+              <strong>Simulation Code</strong>
+              <span>github.com/liuhaoyunBUPT/NIAF.sim</span>
+            </a>
+            <a href="https://github.com/liuhaoyunBUPT/NIAF.real">
+              <strong>Real-Robot Code</strong>
+              <span>github.com/liuhaoyunBUPT/NIAF.real</span>
+            </a>
+            <a href="https://huggingface.co/HaoyunOvO/NIAF-CALVIN/tree/main">
+              <strong>Models</strong>
+              <span>huggingface.co/HaoyunOvO/NIAF-CALVIN</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="citation" class="section section-dark">
+        <div class="section-inner">
+          <p class="eyebrow">Citation</p>
+          <h2>BibTeX</h2>
+          <pre><code>@article{liu2026neural,
+  title={Neural Implicit Action Fields: From Discrete Waypoints to Continuous Functions for Vision-Language-Action Models},
+  author={Liu, Haoyun and Zhao, Jianzhuang and Chang, Xinyuan and Shi, Tianle and Meng, Chuanzhang and Tan, Jiayuan and Xiong, Feng and Lin, Tong and Huo, Dongjie and Xu, Mu and others},
+  journal={arXiv preprint arXiv:2603.01766},
+  year={2026}
+}</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Neural Implicit Action Fields - ICML 2026</p>
+      <p><a href="https://arxiv.org/abs/2603.01766">Paper</a> / <a href="https://github.com/liuhaoyunBUPT/NIAF.sim">Simulation</a> / <a href="https://github.com/liuhaoyunBUPT/NIAF.real">Real Robot</a> / <a href="https://huggingface.co/HaoyunOvO/NIAF-CALVIN/tree/main">Models</a></p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+.DS_Store
+assets/.DS_Store
+assets/source_figures_preview/
+assets/pdf_pages/
+assets/figures/rendered_png/
+assets/figures/real_robot_results.png
